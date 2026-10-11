@@ -556,10 +556,8 @@ function openAiModal() {
             }
         })
         .catch(err => {
-            console.error("AI Insights Fetch Exception:", err);
+             console.error("AI Insights Fetch Exception:", err);
             applyDefaultInsights();
-            document.getElementById('aiModalLoading').style.display = 'none';
-            document.getElementById('aiModalContent').style.display = 'flex';
         });
 }
 
@@ -625,7 +623,6 @@ function parseAndDisplayInsights(text) {
             diet = "Maintain a clean, balanced calorie-deficit nutrition plan.";
         }
     }
-
     document.getElementById('currentWorkoutText').innerText = current;
     document.getElementById('workoutRecText').innerText = rec;
     document.getElementById('dietPlanText').innerText = diet;

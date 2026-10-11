@@ -1,5 +1,3 @@
-# suggestion.py
-
 from .models import UserBMI, WorkoutSession
 from datetime import datetime, timedelta
 
