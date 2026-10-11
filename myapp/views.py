@@ -15,7 +15,7 @@ from calendar import Calendar, month_name
 from calendar import monthrange
 from django.utils import timezone
 from django.db.models import Sum, Avg
-from django.http import JsonResponse
+from django.http import JsonResponse,HttpResponse
 from .exercise_model.detectors import get_exercise_detector
 from .suggestion import call_gemini_single_try, get_user_fitness_context
 from google import genai
@@ -354,41 +354,34 @@ def update_bmi_view(request):
     return redirect('home')
 
 @login_required
-def get_ai_insights_api(request):
-    try:
-        insights = get_user_fitness_context(request.user)
-        return JsonResponse({'status': 'success', 'insights': insights})
-    except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
-
-@login_required
 def ai_chat_api(view_request):
     if view_request.method == 'POST':
         try:
             data = json.loads(view_request.body)
-            user_question = data.get('question', '').strip()
-            
+            user_question = (data.get('question') or data.get('message', '')).strip()
+
             if not user_question:
                 return JsonResponse({'status': 'error', 'message': 'Empty question.'}, status=400)
 
             user_data_context = get_user_fitness_context(view_request.user)
-            
+
             chat_prompt = f"""
             You are an expert AI fitness coach engaged in an interactive chat session.
             User Profile & Recent Stats:
             {user_data_context}
-
             Guidelines:
             - Answer the user's follow-up question strictly related to workouts, exercise form, calorie burn calculations, or their BMI trends.
             - Keep your response concise (2-4 sentences max), direct, and actionable.
-
+            - Do not use markdown bullet points, dashes, or asterisks.
             User Question: {user_question}
             """
 
             client = genai.Client(api_key=settings.GEMINI_API_KEY)
-            
+
             try:
                 reply = call_gemini_single_try(client, chat_prompt)
+                # Clean up any residual markdown symbols
+                reply = reply.replace('-', '').strip()
             except Exception as e:
                 print("GEMINI API ERROR:", str(e))
                 return JsonResponse({
@@ -399,8 +392,46 @@ def ai_chat_api(view_request):
             return JsonResponse({'status': 'success', 'reply': reply})
         except Exception as e:
             return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
-            
+
     return JsonResponse({'status': 'error', 'message': 'Invalid request method.'}, status=405)
+
+@login_required
+def get_ai_insights_api(request):
+    try:
+        # 1. Gather user context
+        user_data_context = get_user_fitness_context(request.user)
+
+        # 2. Construct the prompt with strict section headers
+        prompt = f"""
+        You are an expert AI fitness coach. Analyze the user's recent workout stats and BMI below and provide structured advice.
+        User Data:
+        {user_data_context}
+
+        You MUST format your response using EXACTLY these three markdown headings. Under each heading, write a single paragraph consisting of exactly 3 lines (sentences) with no bullet points, dashes, or asterisks:
+
+        ### CURRENT_WORKOUT
+        (Provide a concise analysis of their recent performance, accuracy, and BMI status in exactly 3 lines)
+
+        ### WORKOUT_RECOMMENDATION
+        (Provide beginner-friendly daily exercise targets using pushups at 0.45 calories per rep, sit ups at 0.5 calories per rep, and squats at 0.32 calories per rep, keeping rep counts safe and realistic for beginners to work towards a normal BMI in exactly 3 lines)
+
+        ### DIET_PLAN
+        (Provide targeted nutrition and calorie guidelines based on their metrics in exactly 3 lines)
+        """
+
+        # 3. Call Gemini using the single-try client
+        client = genai.Client(api_key=settings.GEMINI_API_KEY)
+        response = client.models.generate_content(
+            model='gemini-3.8-flash',
+            contents=prompt,
+        )
+
+        insights_text = response.text.replace('*', '').replace('-', '')
+        return JsonResponse({'status': 'success', 'insights': insights_text})
+
+    except Exception as e:
+        print("AI Insights Error:", str(e))
+        return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
 
 @login_required(login_url='login')
 def profile_view(request):
@@ -450,7 +481,7 @@ def logout_view(request):
     messages.info(request, "You have logged out successfully.")
     return redirect('login')
 
-
+@never_cache
 @login_required(login_url='login')
 def edit_profile_view(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
@@ -470,7 +501,11 @@ def edit_profile_view(request):
                     updated_at=timezone.now()
                 )
             messages.success(request, "Your personal details have been updated!")
-            return redirect('profile')
+            return HttpResponse(f"""
+                <script>
+                    history.go(-2);
+                </script>
+            """)
         else:
             messages.error(request, "Please fix the errors in the form below.")
     else:

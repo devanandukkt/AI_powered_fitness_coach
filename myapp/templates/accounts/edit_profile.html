@@ -41,7 +41,7 @@
 
             <div class="profile-actions">
                 <button type="submit" class="btn-primary">Save Changes</button>
-                <a href="{% url 'profile' %}" class="btn-secondary">Cancel</a>
+                <a href="{% url 'profile' %}" onclick="event.preventDefault(); history.back();" class="btn-secondary">Cancel</a>
             </div>
         </form>
     </div>
