@@ -20,7 +20,7 @@ def get_user_fitness_context(user):
 def call_gemini_single_try(client, prompt):
     # Single attempt without tenacity retry logic
     response = client.models.generate_content(
-        model='gemini-3.8-flash',
+        model='gemini-3.5-flash-lite',
         contents=prompt,
     )
     return response.text

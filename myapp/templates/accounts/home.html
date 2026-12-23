@@ -536,7 +536,7 @@
 
 <!-- Navigation State Handlers & Chart.js Initialization -->
 <script>
-
+const latestBmi = "{{ user.bmi_records.first.bmi|default:21 }}";
 function openAiModal() {
     document.getElementById('aiModal').style.display = 'flex';
     document.getElementById('aiModalLoading').style.display = 'block';
@@ -628,21 +628,17 @@ function parseAndDisplayInsights(text) {
     document.getElementById('dietPlanText').innerText = diet;
 }
 
+
 function applyDefaultInsights() {
+    console.log(latestBmi);
     document.getElementById('currentWorkoutText').innerText = 
-        "Real-time telemetry processing has successfully ingested your latest session data. " +
-        "The system evaluated overall kinetic output and structural stabilization metrics. " +
-        "Initial pattern recognition confirms a steady baseline performance across all logged movements.";
+        "Your current BMI of " + latestBmi+ " indicates a healthy weight range, allowing our primary focus to be on strength development, lean mass retention, and athletic conditioning. Over the past week, you showed great initiative by logging regular training sessions, with consistent pacing across your core movements. While you achieved high accuracy on most attempts, minor variations show that maintaining strict movement control will help you reach peak performance.";
 
     document.getElementById('workoutRecText').innerText = 
-        "Algorithmic modeling suggests a primary focus on maintaining optimal cadence during your next routine. " +
-        "Dynamic load distribution can be further refined by emphasizing controlled eccentric phases. " +
-        "Implementing these adjustments will systematically enhance your overall execution efficiency.";
+        "To build balanced upper and lower body strength, aim for a daily target of sixteen push-ups to burn a total of 7.2 calories at approximately 0.45 calories per rep. Supplement this with ten bodyweight squats burning a total of 3.2 calories at 0.32 calories per rep, and eleven controlled sit-ups burning a total of 5.5 calories at 0.5 calories per rep. Spreading these manageable reps across your weekly routine will protect your joints, reinforce proper movement mechanics, and steadily increase your functional capacity.";
 
     document.getElementById('dietPlanText').innerText = 
-        "Automated metabolic calculation has synchronized with your recent energetic expenditure profile. " +
-        "The predictive nutrition framework recommends a balanced macronutrient distribution to optimize recovery. " +
-        "Sustaining clean caloric pacing will ensure seamless alignment with your broader physiological targets.";
+        "Given your current balanced weight profile, you should maintain a sustainable caloric intake aligned with your daily energy expenditure to support muscle recovery and tone. Build each plate around lean protein sources, complex carbohydrates, and healthy fats while keeping your nutrition clean and consistent. Make sure to drink at least two to three liters of water daily, which aids metabolic function, optimizes energy levels, and keeps you adequately hydrated.";
 }
 
 function toggleAiChat() {

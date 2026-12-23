@@ -50,7 +50,7 @@ def register_view(request):
                 email=form.cleaned_data['email'],
                 password=form.cleaned_data['password']
             )
-            messages.success(request, "Account created successfully! Please log in.")
+            messages.success(request, "Account created successfully! Please enter your details.")
             return redirect('personal_info', user_id=user.id)
     else:
         form = RegistrationForm()
@@ -422,7 +422,7 @@ def get_ai_insights_api(request):
         # 3. Call Gemini using the single-try client
         client = genai.Client(api_key=settings.GEMINI_API_KEY)
         response = client.models.generate_content(
-            model='gemini-3.8-flash',
+            model='gemini-3.5-flash-lite',
             contents=prompt,
         )
 
